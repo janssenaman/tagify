@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload Message</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 40px; }
+  input, textarea, button { display: block; margin: 10px 0; padding: 8px; width: 300px; }
+  label { margin-top: 15px; font-weight: bold; }
+  #link { margin-top: 20px; word-break: break-all; }
+</style>
+</head>
+<body>
+
+<h2>Upload Video / Audio / Image / Text</h2>
+
+<form id="uploadForm">
+  <label>Choose a file:</label>
+  <input type="file" name="file" id="fileInput">
+
+  <label>Or write a text message:</label>
+  <textarea name="textMessage" placeholder="Type your message" id="textMessage"></textarea>
+
+  <label>Optional password:</label>
+  <input type="text" name="password" placeholder="Password (optional)" id="password">
+
+  <button type="submit">Upload</button>
+</form>
+
+<div id="link"></div>
+
+<script>
+const form = document.getElementById('uploadForm');
+const linkDiv = document.getElementById('link');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const formData = new FormData();
+  const file = document.getElementById('fileInput').files[0];
+  const textMessage = document.getElementById('textMessage').value;
+  const password = document.getElementById('password').value;
+
+  if (file) formData.append('file', file);
+  if (textMessage) formData.append('textMessage', textMessage);
+  if (password) formData.append('password', password);
+
+  try {
+    const res = await fetch('/upload', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+    if (data.ok) {
+      // Shareable link WITHOUT password in URL
+      let url = `${window.location.origin}/view/${data.id}`;
+      linkDiv.innerHTML = `<p>Shareable Link: <a href="${url}" target="_blank">${url}</a></p>`;
+    } else {
+      linkDiv.textContent = 'Upload failed!';
+    }
+  } catch (err) {
+    console.error(err);
+    linkDiv.textContent = 'Error uploading file.';
+  }
+});
+</script>
+
+</body>
+</html>
