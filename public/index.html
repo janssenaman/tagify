@@ -4,31 +4,46 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Upload Message</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <style>
-  body { font-family: Arial, sans-serif; margin: 40px; }
-  input, textarea, button { display: block; margin: 10px 0; padding: 8px; width: 300px; }
-  label { margin-top: 15px; font-weight: bold; }
-  #link { margin-top: 20px; word-break: break-all; }
+  body { 
+    font-family: Arial, sans-serif; 
+    background: #f8f9fa; 
+    padding: 40px; 
+  }
+  #link a {
+    word-break: break-all;
+  }
 </style>
 </head>
 <body>
 
-<h2>Upload Video / Audio / Image / Text</h2>
+<div class="container d-flex flex-column align-items-center">
+  <form id="uploadForm" class="p-4 bg-white rounded shadow" style="max-width: 500px; width: 100%;">
+    <h2 class="mb-4 text-center">Upload Video / Audio / Image / Text</h2>
 
-<form id="uploadForm">
-  <label>Choose a file:</label>
-  <input type="file" name="file" id="fileInput">
+    <div class="mb-3">
+      <label class="form-label">Choose a file:</label>
+      <input type="file" name="file" id="fileInput" class="form-control">
+    </div>
 
-  <label>Or write a text message:</label>
-  <textarea name="textMessage" placeholder="Type your message" id="textMessage"></textarea>
+    <div class="mb-3">
+      <label class="form-label">Or write a text message:</label>
+      <textarea name="textMessage" placeholder="Type your message" id="textMessage" class="form-control"></textarea>
+    </div>
 
-  <label>Optional password:</label>
-  <input type="text" name="password" placeholder="Password (optional)" id="password">
+    <div class="mb-3">
+      <label class="form-label">Optional password:</label>
+      <input type="text" name="password" placeholder="Password (optional)" id="password" class="form-control">
+    </div>
 
-  <button type="submit">Upload</button>
-</form>
+    <div class="text-center">
+      <button type="submit" class="btn btn-primary w-50">Upload</button>
+    </div>
+  </form>
 
-<div id="link"></div>
+  <div id="link" class="text-center mt-3"></div>
+</div>
 
 <script>
 const form = document.getElementById('uploadForm');
@@ -53,8 +68,8 @@ form.addEventListener('submit', async (e) => {
     });
     const data = await res.json();
     if (data.ok) {
-      // Shareable link WITHOUT password in URL
       let url = `${window.location.origin}/view/${data.id}`;
+      if (data.passwordProtected) url += `?password=${encodeURIComponent(password)}`;
       linkDiv.innerHTML = `<p>Shareable Link: <a href="${url}" target="_blank">${url}</a></p>`;
     } else {
       linkDiv.textContent = 'Upload failed!';
