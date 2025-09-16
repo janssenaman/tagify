@@ -2,11 +2,11 @@ import express from 'express';
 import multer from 'multer';
 import fs from 'fs';
 import path from 'path';
-import crypto from 'crypto');
+import crypto from 'crypto';
 
 const __dirname = path.resolve();
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Folders
 const UPLOAD_DIR = path.join(__dirname, 'uploads');
@@ -73,12 +73,12 @@ app.get('/view/:id', (req, res) => {
   if (!meta) return res.status(404).send('Not found');
 
   // Password check
-  const entered = req.query.entered;
+  const entered = req.query.password;
   if (meta.passwordProtected && entered !== meta.password) {
     return res.send(`
       <form method="GET">
         <label>Enter password to view:</label>
-        <input type="password" name="entered" />
+        <input type="password" name="password" />
         <button type="submit">Submit</button>
       </form>
     `);
@@ -91,7 +91,7 @@ app.get('/view/:id', (req, res) => {
 
   if (meta.filename) {
     const ext = path.extname(meta.filename).toLowerCase();
-    const filePath = `/view-file/${id}`;
+    const filePath = `/view-file/${id}?password=${encodeURIComponent(entered || '')}`;
     if (['.jpg', '.jpeg', '.png', '.gif'].includes(ext)) {
       html += `<img src="${filePath}" style="max-width:100%;"/>`;
     } else if (['.mp4', '.webm', '.ogg'].includes(ext)) {
@@ -111,9 +111,8 @@ app.get('/view-file/:id', (req, res) => {
   const meta = METADATA[id];
   if (!meta || !meta.filename) return res.status(404).send('File not found');
 
-  // Enforce password strictly
-  const referer = req.get('Referer') || '';
-  if (meta.passwordProtected && !referer.includes(`/view/${id}`)) {
+  const entered = req.query.password;
+  if (meta.passwordProtected && entered !== meta.password) {
     return res.status(403).send('Password required or incorrect');
   }
 
@@ -121,5 +120,5 @@ app.get('/view-file/:id', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Server running: http://localhost:${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });
